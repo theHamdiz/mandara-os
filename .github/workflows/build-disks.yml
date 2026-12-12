@@ -37,7 +37,10 @@ concurrency:
 
 env:
   IMAGE: ghcr.io/thehamdiz/mandara-os
-  BIB: quay.io/centos-bootc/bootc-image-builder:latest
+  # Pinned to the 2026-11-24 builder. Later images ship rpm 4.19.1.1-30.el10,
+  # which rejects the IMA signatures on current Fedora packages while the
+  # installer ISO installs them (osbuild/image-builder#2879, rpm#4413).
+  BIB: quay.io/centos-bootc/bootc-image-builder@sha256:a829b782ecee4764edcac472d5672a76f20002143618fcfbd17dc1cc7319e642
   # GitHub release assets must stay under 2 GiB; bigger files are split.
   PART_SIZE: 1900M
 
@@ -134,7 +137,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p output
-          sudo podman run --rm --privileged --pull=newer \
+          sudo podman run --rm --privileged --pull=missing \
             --security-opt label=type:unconfined_t \
             -v ./output:/output \
             -v ./disk_config/disk.toml:/config.toml:ro \
@@ -146,7 +149,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p output-iso
-          sudo podman run --rm --privileged --pull=newer \
+          sudo podman run --rm --privileged --pull=missing \
             --security-opt label=type:unconfined_t \
             -v ./output-iso:/output \
             -v ./disk_config/iso.toml:/config.toml:ro \
