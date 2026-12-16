@@ -121,7 +121,9 @@ Mandara OS is the whole machine around it, tuned as one piece:
    library are built from source with clang at `-O3` and ThinLTO, for a fixed
    target: x86-64-v3 on x86_64 (so an AVX2-era processor is required) and
    ARMv8 with the crypto and CRC extensions on aarch64. Mandara itself
-   is its x86-64-v3 release build, checked against the release's checksums.
+   is its x86-64-v3 release build, checked against the release's checksums,
+   with its companions beside it: the AI agent, the wallpaper generator and
+   Boot look.
 
 4. **Zero bloat, by rule.** Every package is installed without weak
    dependencies, printing, modem and mDNS services are masked, and each
@@ -150,8 +152,9 @@ Mandara OS is the whole machine around it, tuned as one piece:
    compression is switched on at every boot.
 
 9. **Mandara updates itself, safely.** Mandara runs from a writable copy of
-   the image's binary, so its own **Update now** works without root. If an
-   update fails to start, the image's version takes over again by itself.
+   the image's binary and its companions, so its own **Update now** works
+   without root. If an update fails to start, the image's version takes over
+   again by itself.
 
 10. **Never behind.** Each Mandara release triggers a new image, signed and
     published for both architectures, with fresh downloads.

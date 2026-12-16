@@ -10,12 +10,19 @@
 #   other Mandara shell is running, the image's version is put back and
 #   started instead.
 # - Anyone who can't write the folder (the login screen) runs the image's copy.
+# - Mandara's companions (mandara-agent, mandara-wallgen, mandara-boot-look)
+#   live beside whichever binary runs. Seeding copies the image's ones along;
+#   a newer self-update keeps its own, which its updater keeps in step.
+#   A copy from an image without companions, at the same version, gets the
+#   image's ones once; one removed later (Studio) stays removed.
 
 golden=/usr/lib/mandara/mandara-bin
 dir=/var/lib/mandara/bin
 live=$dir/mandara
 stamp=$dir/.seeded-from
+given=$dir/.companions-from
 image_version=$(cat /usr/lib/mandara/VERSION 2>/dev/null)
+companions="mandara-agent mandara-wallgen mandara-boot-look"
 
 # "mandara 0.28.0 (…)" -> "0.28.0"
 version_of() {
@@ -39,14 +46,31 @@ publish() {
 	return 1
 }
 
-# Records which image version the copy came from.
+# Records in $1 which image version the copy (or its companions) came from.
 mark() {
-	printf '%s\n' "$image_version" | publish /dev/stdin "$stamp" 0664
+	printf '%s\n' "$image_version" | publish /dev/stdin "$1" 0664
 }
 
-# Copies the image's binary into place, atomically.
+# Copies the image's companions beside the copy, atomically: every one, or
+# with "missing", only those not there. One that can't be copied is removed
+# rather than left at another version, and the next start tries again; the
+# image version they came from is recorded once all are in place.
+give() {
+	ok=true
+	for name in $companions; do
+		[ -x "/usr/lib/mandara/$name" ] || continue
+		[ "$1" = missing ] && [ -e "$dir/$name" ] && continue
+		if ! publish "/usr/lib/mandara/$name" "$dir/$name" 0775; then
+			rm -f "$dir/$name"
+			ok=false
+		fi
+	done
+	$ok && mark "$given"
+}
+
+# Copies the image's binary and companions into place, atomically.
 seed() {
-	publish "$golden" "$live" 0775 && mark
+	publish "$golden" "$live" 0775 && mark "$stamp" && { give all || :; }
 }
 
 if [ ! -w "$dir" ]; then
@@ -58,9 +82,19 @@ if [ ! -x "$live" ]; then
 elif [ "$(cat "$stamp" 2>/dev/null)" != "$image_version" ]; then
 	# The OS image changed since the copy was made.
 	if newer "$(version_of "$live")" "$image_version"; then
-		mark
+		mark "$stamp"
 	else
 		seed || exec "$golden" "$@"
+	fi
+fi
+
+if [ "$(cat "$given" 2>/dev/null)" != "$image_version" ]; then
+	# The copy came from an image without companions, or seeding couldn't
+	# place them all: give it the image's, if it is the image's version.
+	if [ "$(version_of "$live")" = "$image_version" ]; then
+		give missing
+	else
+		mark "$given"
 	fi
 fi
 
