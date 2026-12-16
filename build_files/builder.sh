@@ -96,6 +96,23 @@ mkdir -p "$OUT/usr/share"
 cp -r "$WORK/mandara/share/." "$OUT/usr/share/"
 install -Dm644 -t "$OUT/usr/share/licenses/mandara" "$WORK/mandara/LICENSE.md" "$WORK/mandara/COPYRIGHT.md"
 
+# Companions (Mandara 0.54 and later): the AI agent, wallpaper generator and
+# Boot look, each its own release asset with bin/<name> and its licence
+# notices. Mandara runs them from beside its own binary, so they go next to
+# mandara-bin. Older releases have none: only those SHA256SUMS lists are used.
+for companion in mandara-agent mandara-wallgen mandara-boot-look; do
+	archive="$companion-$MANDARA_VERSION-$MANDARA_TRIPLE.tar.gz"
+	grep -qE "  $archive\$" "$WORK/SHA256SUMS" || continue
+	fetch "$release/$archive" "$WORK/$archive"
+	(cd "$WORK" && grep -E "  $archive\$" SHA256SUMS | sha256sum -c -)
+	mkdir "$WORK/$companion"
+	tar -xzf "$WORK/$archive" -C "$WORK/$companion" --strip-components=1
+	install -Dm755 "$WORK/$companion/bin/$companion" "$OUT/usr/lib/mandara/$companion"
+	rm -r "${WORK:?}/$companion/bin"
+	mkdir -p "$OUT/usr/share/licenses/$companion"
+	cp -r "$WORK/$companion/." "$OUT/usr/share/licenses/$companion/"
+done
+
 # --- Rust CLI tools Fedora doesn't package (musl builds, both arches) ------
 # install_release REPO TAG ASSET BINARY... : unpack ASSET and install BINARY.
 install_release() {

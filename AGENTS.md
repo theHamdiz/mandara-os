@@ -42,11 +42,11 @@ A new image is built **only** when Mandara Shell publishes a release.
 | Path | What lives there |
 |---|---|
 | `Containerfile` | Two stages. `builder` (Fedora) compiles scenefx and MangoWM and downloads everything that isn't a Fedora package into `/out`. The final stage starts from the base image, copies `/out` and `system_files/`, and runs `build_files/build.sh`, then `bootc container lint`. |
-| `build_files/builder.sh` | Stage 1: compiler flags per architecture, the scenefx and MangoWM builds, the Mandara release (checksum-verified), musl release builds of the Rust tools Fedora lacks, Bibata, Alexandria and Cairo. |
+| `build_files/builder.sh` | Stage 1: compiler flags per architecture, the scenefx and MangoWM builds, the Mandara release and its companions (`mandara-agent`, `mandara-wallgen`, `mandara-boot-look`, each when the release lists it; checksum-verified), musl release builds of the Rust tools Fedora lacks, Bibata, Alexandria and Cairo. |
 | `build_files/build.sh` | Stage 2: COPRs, the kernel swap, packages, Helium's move out of `/opt`, the Rust seed, services, the Plymouth theme, the initramfs, and build-time checks. |
 | `build_files/identity.sh` | Sets Mandara's displayed OS identity from `/usr/lib/mandara/BUILD`, retaining Fedora's package and image-builder compatibility fields. Runs after package installation and before dracut. |
 | `build_files/check-fonts.sh` | Checks the actual fontconfig matches for Arabic, mixed text, Latin and monospace, during the image build. |
-| `tests/` | Regression tests for OS identity, installer labels, typography defaults and tmpfiles state creation. Run with Python's standard-library unittest runner. |
+| `tests/` | Regression tests for OS identity, installer labels, typography defaults, tmpfiles state creation and the `/usr/bin/mandara` launcher's seeding of the shell and its companions. Run with Python's standard-library unittest runner. |
 | `system_files/` | Copied over `/` as is: greetd, MangoWM defaults, `/etc/skel` (shells, git, GTK, Mandara config, wallpapers), sysctl, fontconfig, kargs, tmpfiles, systemd units and drop-ins, the Plymouth theme, the `/usr/bin/mandara` launcher and the ujust recipes. |
 | `disk_config/` | bootc-image-builder settings: `disk.toml` for the qcow2, vmdk and raw disks, `iso.toml` for the installer. |
 | `download.sh` | The README's one-line download: picks the architecture, fetches a release's parts in parallel (resuming), joins them, checks the SHA-256 and unpacks disks. POSIX `sh`, needs `curl` (and `zstd` for disks); all of it runs from `main()` on its last line, so a cut-off `curl \| sh` runs nothing. |
@@ -223,6 +223,14 @@ call `sudo` themselves.
   `/usr/lib/mandara/mandara-bin` and runs it, so Mandara's updater (which
   follows `/proc/self/exe`) can patch it without root. The login screen runs
   the image's copy directly.
+- **Companions sit beside the binary that runs.** Mandara finds
+  `mandara-agent`, `mandara-wallgen` and `mandara-boot-look` in its own
+  folder, so `builder.sh` installs each one the release's `SHA256SUMS` lists
+  into `/usr/lib/mandara/` (older releases have none), and the launcher
+  copies them into `/var/lib/mandara/bin/` whenever it seeds. A newer
+  self-update keeps its own companions. A copy at the image's version that
+  never got them (`.companions-from` differs) gets them once, so one removed
+  in Studio stays removed.
 - **Never hold back `plymouth-quit`.** Fedora's `greetd.service` waits for
   `plymouth-quit-wait.service`, which waits for the splash to quit: a
   `Conflicts=plymouth-quit.service` on greetd deadlocks the boot. The splash

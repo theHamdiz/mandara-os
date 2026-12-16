@@ -201,8 +201,8 @@ rm /etc/dracut.conf.d/99-mandara-build.conf
 chmod 0600 "/usr/lib/modules/$kver/initramfs.img"
 
 # --- Checks ----------------------------------------------------------------
-# Every library MangoWM and Mandara link against is present.
-for bin in /usr/bin/mango /usr/bin/mmsg /usr/lib/mandara/mandara-bin; do
+# Every library MangoWM, Mandara and its companions link against is present.
+for bin in /usr/bin/mango /usr/bin/mmsg /usr/lib/mandara/mandara-*; do
 	if ldd "$bin" | grep -q 'not found'; then
 		ldd "$bin" >&2
 		exit 1
