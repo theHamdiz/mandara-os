@@ -361,7 +361,7 @@ On aarch64, use `--platform linux/arm64` and
 
 - **[Mandara Shell](https://github.com/theHamdiz/mandara)**: the desktop
   this system is built around, with its
-  [website](https://thehamdiz.github.io/mandara/),
+  [website](https://mandara.sh/),
   [documentation](https://github.com/theHamdiz/mandara/blob/main/docs/README.md)
   and [install guide](https://github.com/theHamdiz/mandara/blob/main/docs/install.md)
   for other distributions

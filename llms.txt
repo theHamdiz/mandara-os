@@ -45,7 +45,7 @@ Key facts:
 
 - [Mandara Shell repository](https://github.com/theHamdiz/mandara): the desktop shell Mandara OS is built around
 - [Mandara Shell llms.txt](https://github.com/theHamdiz/mandara/blob/main/llms.txt): the shell's own summary for language models
-- [Mandara website](https://thehamdiz.github.io/mandara/)
+- [Mandara website](https://mandara.sh/)
 - [Mandara documentation](https://github.com/theHamdiz/mandara/blob/main/docs/README.md)
 
 ## Optional
