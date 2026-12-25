@@ -25,6 +25,7 @@
   <a href="https://discord.gg/kPBaS2reQ3"><img src="https://img.shields.io/badge/Discord-join-5865F2?style=for-the-badge&logo=discord&logoColor=E9E5FF&labelColor=0B1026" alt="Join the Mandara Discord"/></a>
   <a href="#license"><img src="https://img.shields.io/badge/GPL--3.0-8B5CF6?style=for-the-badge&logo=gnu&logoColor=E9E5FF&labelColor=0B1026" alt="GPL-3.0-or-later"/></a>
   <a href="https://ko-fi.com/thehamdiz"><img src="https://img.shields.io/badge/Ko--fi-support-22D3EE?style=for-the-badge&logo=ko-fi&logoColor=E9E5FF&labelColor=0B1026" alt="Support on Ko-fi"/></a>
+  <a href="https://patreon.com/theHamdiz"><img src="https://img.shields.io/badge/Patreon-support-8B5CF6?style=for-the-badge&logo=patreon&logoColor=E9E5FF&labelColor=0B1026" alt="Support on Patreon"/></a>
 </p>
 
 <p align="center">
@@ -392,6 +393,7 @@ chip in toward the build minutes, AI credits and developer time that go into
 them:
 
 [![Buy me a coffee on Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/thehamdiz)
+[![Join on Patreon](https://img.shields.io/badge/Patreon-Become%20a%20member-FF424D?logo=patreon&logoColor=white)](https://patreon.com/theHamdiz)
 
 It's entirely optional. Using it, telling a friend or reporting a bug helps
 just as much. Thank you!
